@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../../model/question.dart';
 import '../../service/quiz_service.dart';
 import '../theme/theme.dart';
-import 'welcome/welcome_screen.dart';
 import 'questions/question_screen.dart';
 import 'result/result_screen.dart';
-import '../../model/question.dart';
+import 'welcome/welcome_screen.dart';
 
-enum QuizScreenState {welcome, question, result}
+// The 3 screens of the app
+enum QuizScreenState { welcome, question, result }
 
 class QuizApp extends StatefulWidget {
   final QuizService quizService;
@@ -19,18 +20,62 @@ class QuizApp extends StatefulWidget {
 }
 
 class _QuizAppState extends State<QuizApp> {
-
+  // State 1: which screen to show
   QuizScreenState currentScreen = QuizScreenState.welcome;
+
+  // State 2: which question to show
+  int currentQuestionIndex = 0;
+
   void onStartPressed() {
-    // todo: Navigate to the question screen
+    setState(() {
+      currentQuestionIndex = 0;
+      currentScreen = QuizScreenState.question;
+    });
   }
 
-    void onAnswerSelected(String answer) {
-    // todo: Navigate to the next question
+  void onAnswerSelected(String answer) {
+    Question currentQuestion =
+        widget.quizService.quiz.questions[currentQuestionIndex];
+
+    // The UI calls the service to record the answer
+    widget.quizService.setPlayerAnswer(currentQuestion.id, answer);
+
+    setState(() {
+      if (currentQuestionIndex < widget.quizService.totalQuestions - 1) {
+        currentQuestionIndex++;
+      } else {
+        currentScreen = QuizScreenState.result;
+      }
+    });
   }
 
-    void onReStartPressed() {
-    // todo: Navigate to the welcome screen
+  void onReStartPressed() {
+    widget.quizService.resetPlayerAnswers();
+    setState(() {
+      currentQuestionIndex = 0;
+      currentScreen = QuizScreenState.welcome;
+    });
+  }
+
+  Widget buildScreen() {
+    switch (currentScreen) {
+      case QuizScreenState.welcome:
+        return WelcomeScreen(
+          title: widget.quizService.quiz.title,
+          onStartPresssed: onStartPressed,
+        );
+      case QuizScreenState.question:
+        return QuestionScreen(
+          question: widget.quizService.quiz.questions[currentQuestionIndex],
+          onAnswerSelected: onAnswerSelected,
+        );
+      case QuizScreenState.result:
+        return ResultScreen(
+          score: widget.quizService.score,
+          total: widget.quizService.totalQuestions,
+          onReStartPressed: onReStartPressed,
+        );
+    }
   }
 
   @override
@@ -38,13 +83,7 @@ class _QuizAppState extends State<QuizApp> {
     return MaterialApp(
       home: Scaffold(
         backgroundColor: AppTheme.primaryColor,
-        body: Center(
-          // Temporary welcome screen !! To be updated
-          child: WelcomeScreen(
-            title: widget.quizService.quiz.title,
-            onStartPresssed: onStartPressed,
-          ),
-        ),
+        body: Center(child: buildScreen()),
       ),
     );
   }
