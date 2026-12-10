@@ -50,7 +50,7 @@ class _QuizAppState extends State<QuizApp> {
   }
 
   void onReStartPressed() {
-    widget.quizService.resetPlayerAnswers();
+    widget.quizService.resetPlayerAnswer();
     setState(() {
       currentQuestionIndex = 0;
       currentScreen = QuizScreenState.welcome;
@@ -72,7 +72,7 @@ class _QuizAppState extends State<QuizApp> {
       case QuizScreenState.result:
         return ResultScreen(
           score: widget.quizService.score,
-          total: widget.quizService.totalQuestions,
+          total: widget.quizService.totalQuestion,
           onReStartPressed: onReStartPressed,
         );
     }
